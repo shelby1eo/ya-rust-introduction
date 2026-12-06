@@ -65,7 +65,7 @@ Rust has several types of strings, here we gonna only to show the two basics one
 An exaustive explanation of all strings type can be found here [All Rust string types explained](https://www.youtube.com/watch?v=CpvzeyzgQdw&t=636s).
 
 <div class="warning">
-    Aquascope at the moment cannot render string literal, so we need look directly to the addesses to determine if it is allocated in the stack or heap.
+    Aquascope at the moment cannot render string literal, so we need look directly to the addesses to determine if it is allocated in the stack, heap or in the data section.
 </div>
 
 ```rust,editable
@@ -74,7 +74,9 @@ fn print_type_of<T>(_: &T) {
 }
 fn main() {
     // Rust has several string types:
-    // string literal stored into the stack and they are of type &str
+    // string literal "string literal" is stored into data section
+    // &str is a slice that will point to where the real data is stored.
+    let string2 = String::from("123456");
     let my_str: &str = "initial contents 🍄";
     print!("String literal has type: ");
     print_type_of(&my_str);
@@ -84,18 +86,23 @@ fn main() {
     print_type_of(&my_string);
 
     my_string.push_str("aa");
-    let string2 = String::from("123456");
     // it is also possible to get the pointer to the string container.
-    println!("my_str_ptr =    {:?} stack", my_str.as_ptr());
-    println!("my_string_ptr = {:?} heap", my_string.as_ptr());
-    println!("String2_ptr =   {:?} heap", string2.as_ptr());
+    let var_in_stack = 5;
+    println!("var_in_stack_ptr =    {:p} stack", &var_in_stack); 
+    println!("my_str_ptr =    {:p} stack", &my_str); // the variable itself is in the stack
+    println!("my_str_data_ptr =    {:p} data", my_str.as_ptr()); // this point to the data section
+    println!("my_string_ptr = {:p} heap", my_string.as_ptr()); // this point to the heap
+    println!("String2_ptr =   {:p} heap", string2.as_ptr());
+    println!("notice that my_string_ptr String2_ptr are very close)";
+    println!("notice that my_string_ptr and my_str_data_ptr are not that close)";
+    println!("unfortunately is hard to determinate where the memory section are allocated by the OS");
 
     // slices
     println!("");
     println!("##############################################");
     println!("slices std::str can point to both stack and heap");
-    println!("my_str_slice_ptr =  {:?} stack", &my_str[1..my_str.len()].as_ptr());
-    println!("String2_slice_ptr = {:?} heap", &string2[1..string2.len()].as_ptr());
+    println!("my_str_slice_ptr =  {:p} stack", &my_str[1..my_str.len()].as_ptr());
+    println!("String2_slice_ptr = {:p} heap", &string2[1..string2.len()].as_ptr());
 }
 ```
 
